@@ -1,21 +1,43 @@
+const device = {
+  model: "iPhone 13",
+  chip: "A15 Bionic",
+  current: "16.1",
+  target: "17.0"
+};
 
-const button = document.getElementById("check");
-const result = document.getElementById("result");
+const versions = {
+  "16.1": { dopamine: true, trollstore: true },
+  "17.0": { dopamine: true, trollstore: true },
+  "17.0.1": { dopamine: true, trollstore: false },
+  "17.3.1": { dopamine: true, trollstore: false },
+  "18.0": { dopamine: false, trollstore: false }
+};
 
-button.addEventListener("click", () => {
+const target = versions[device.target];
+
+function analyse() {
+  const result = document.getElementById("result");
+
   result.innerHTML = `
-    <strong>Upgrade analysis</strong>
-    <p>Device: iPhone 13 (A15)</p>
-    <p>Current firmware: iOS 16.1</p>
-    <p>Target firmware: iOS 17.0</p>
+    <h3>Device analysis</h3>
+    <p>Device: ${device.model}</p>
+    <p>Chip: ${device.chip}</p>
+    <p>Current iOS: ${device.current}</p>
+    <p>Target iOS: ${device.target}</p>
+    <hr>
+    <p>Dopamine: ${target.dopamine ? "Compatible" : "Not compatible"}</p>
+    <p>TrollStore: ${target.trollstore ? "Compatible" : "Not compatible"}</p>
+    <hr>
     <p style="color:#fbbf24">
-      Target firmware is unsigned. A standard restore
-      cannot install it without valid signing authorization.
+      Signing status: Not verified live.
     </p>
-    <p style="color:#4ade80">
-      Your existing Dopamine and TrollStore installation
-      remains untouched.
+    <p style="color:#fbbf24">
+      Restore feasibility: Unknown.
     </p>
-    <p>Restore feasibility: Not yet established.</p>
+    <p>
+      No firmware has been installed or modified.
+    </p>
   `;
-});
+}
+
+document.getElementById("check").addEventListener("click", analyse);
