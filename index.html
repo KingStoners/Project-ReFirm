@@ -1,49 +1,103 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <title>Project ReFirm</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Project ReFirm</title>
+<link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-  <main class="app">
-    <header>
-      <div class="logo">↻</div>
-      <div>
-        <h1>ReFirm</h1>
-        <p>iOS Firmware Manager</p>
-      </div>
-    </header>
+<div class="app">
 
-    <section class="panel">
-      <span class="tag">DEVICE PROFILE</span>
-      <h2>iPhone 13</h2>
-      <p>A15 Bionic · iPhone14,5</p>
-      <div class="stats">
-        <div><small>Current iOS</small><strong>16.1</strong></div>
-        <div><small>Target iOS</small><strong>17.0</strong></div>
-      </div>
-    </section>
+<header>
+    <div class="logo">↻</div>
+    <div>
+        <h1>Project ReFirm</h1>
+        <p>Advanced iOS Firmware Manager</p>
+    </div>
+</header>
 
-    <section class="panel">
-      <h2>Compatibility</h2>
-      <div class="status"><span>Dopamine</span><b class="good">Compatible</b></div>
-      <div class="status"><span>TrollStore</span><b class="good">Compatible</b></div>
-      <div class="status"><span>Target firmware signing</span><b class="warning">Unsigned</b></div>
-    </section>
+<section class="hero">
+    <span class="eyebrow">CONNECTED DEVICE PROFILE</span>
+    <h2 id="deviceName">iPhone 13</h2>
+    <p>iPhone14,5 · A15 Bionic</p>
 
-    <section class="panel">
-      <h2>Firmware investigation</h2>
-      <p>Check whether your target firmware has a supported installation route.</p>
-      <button id="check">Analyse upgrade path</button>
-      <div id="result" aria-live="polite"></div>
-    </section>
+    <div class="version-grid">
+        <div class="version">
+            <small>CURRENT IOS</small>
+            <strong id="currentVersion">16.1</strong>
+        </div>
 
-    <footer>PROJECT REFIRM · GITHUB EDITION</footer>
-  </main>
-  <script src="app.js"></script>
+        <div class="version">
+            <small>TARGET IOS</small>
+            <strong id="targetVersion">17.0</strong>
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Jailbreak compatibility</h2>
+
+    <div class="status">
+        <span>Dopamine</span>
+        <strong id="dopamineStatus">Checking</strong>
+    </div>
+
+    <div class="status">
+        <span>TrollStore</span>
+        <strong id="trollstoreStatus">Checking</strong>
+    </div>
+
+    <div class="status">
+        <span>SHSH blobs</span>
+        <strong id="blobStatus">Not checked</strong>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Firmware selection</h2>
+    <label for="firmwareSelect">Select target firmware</label>
+
+    <select id="firmwareSelect"></select>
+
+    <label for="blobSelect">Do you have saved SHSH blobs?</label>
+
+    <select id="blobSelect">
+        <option value="unknown">I don't know</option>
+        <option value="yes">Yes</option>
+        <option value="no">No</option>
+    </select>
+
+    <button id="checkButton">
+        Analyse upgrade path
+    </button>
+</section>
+
+<section class="panel">
+    <h2>Upgrade analysis</h2>
+    <div id="result" aria-live="polite">
+        Select Analyse Upgrade Path to begin.
+    </div>
+</section>
+
+<section class="panel safety">
+    <h2>Restore safety</h2>
+    <p>
+        ReFirm does not automatically restore or modify
+        your device. Never attempt an unsigned restore
+        without verifying device-specific eligibility.
+    </p>
+</section>
+
+<footer>
+    PROJECT REFIRM · VERSION 0.3<br>
+    Independent iOS firmware research project
+</footer>
+
+</div>
+
+<script src="app.js"></script>
 </body>
 </html>
