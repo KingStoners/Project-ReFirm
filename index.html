@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Project ReFirm</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="logo">↻</div>
+      <div>
+        <h1>ReFirm</h1>
+        <p>iOS Firmware Manager</p>
+      </div>
+    </header>
+
+    <section class="panel">
+      <span class="tag">DEVICE PROFILE</span>
+      <h2>iPhone 13</h2>
+      <p>A15 Bionic · iPhone14,5</p>
+      <div class="stats">
+        <div><small>Current iOS</small><strong>16.1</strong></div>
+        <div><small>Target iOS</small><strong>17.0</strong></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Compatibility</h2>
+      <div class="status"><span>Dopamine</span><b class="good">Compatible</b></div>
+      <div class="status"><span>TrollStore</span><b class="good">Compatible</b></div>
+      <div class="status"><span>Target firmware signing</span><b class="warning">Unsigned</b></div>
+    </section>
+
+    <section class="panel">
+      <h2>Firmware investigation</h2>
+      <p>Check whether your target firmware has a supported installation route.</p>
+      <button id="check">Analyse upgrade path</button>
+      <div id="result" aria-live="polite"></div>
+    </section>
+
+    <footer>PROJECT REFIRM · GITHUB EDITION</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
