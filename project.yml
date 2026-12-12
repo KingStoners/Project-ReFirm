@@ -1,0 +1,21 @@
+name: ReFirm
+
+options:
+  bundleIdPrefix: com.kingstoners
+  deploymentTarget:
+    iOS: "15.0"
+
+targets:
+  ReFirm:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kingstoners.refirm
+        PRODUCT_NAME: ReFirm
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: ReFirm
+        TARGETED_DEVICE_FAMILY: "1,2"
