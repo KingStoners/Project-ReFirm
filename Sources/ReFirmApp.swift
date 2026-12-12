@@ -1,6 +1,75 @@
 import SwiftUI
 
-@main
+struct FirmwareResponse: Decodable {
+    let firmwares: [Firmware]
+}
+
+struct Firmware: Decodable, Identifiable {
+    let version: String
+    let buildid: String
+    let signed: Bool
+    let url: String
+
+    var id: String { buildid }
+}
+
+@MainActor
+final class FirmwareManager: ObservableObject {
+    @Published var firmwares: [Firmware] = []
+    @Published var loading = false
+    @Published var error: String?
+
+    func refresh() async {
+        loading = true
+        error = nil
+
+        defer { loading = false }
+
+        guard let url = URL(
+            string: "https://api.ipsw.me/v4/device/iPhone14,5?type=ipsw"
+        ) else {
+            error = "Invalid firmware service address."
+            return
+        }
+
+        do {
+            var request = URLRequest(url: url)
+            request.timeoutInterval = 20
+
+            let (data, response) = try await URLSession.shared.data(
+                for: request
+            )
+
+            guard let http = response as? HTTPURLResponse,
+                  http.statusCode == 200 else {
+                error = "Firmware service returned an error."
+                return
+            }
+
+            let result = try JSONDecoder().decode(
+                FirmwareResponse.self,
+                from: data
+            )
+
+            firmwares = result.firmwares.sorted {
+                $0.version.compare(
+                    $1.version,
+                    options: .numeric
+                ) == .orderedDescending
+            }
+
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    var target17: [Firmware] {
+        firmwares.filter {
+            $0.version == "17.0"
+        }
+    }
+}
+
 struct ReFirmApp: App {
     var body: some Scene {
         WindowGroup {
@@ -11,38 +80,33 @@ struct ReFirmApp: App {
 }
 
 struct DashboardView: View {
-    @State private var target = "17.0"
-    @State private var blobs = "Unknown"
-    @State private var showAnalysis = false
+    @StateObject private var manager = FirmwareManager()
 
-    private let versions = [
-        "16.1", "16.5.1", "16.6.1",
-        "17.0", "17.0.1", "17.3.1",
-        "18.0", "18.1"
-    ]
+    private let cyan = Color.cyan
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             ScrollView {
-                VStack(spacing: 18) {
+                VStack(spacing: 20) {
+
                     header
 
                     deviceCard
 
-                    compatibilityCard
+                    targetCard
 
-                    firmwareCard
+                    firmwareList
 
-                    if showAnalysis {
-                        analysisCard
-                    }
+                    warningCard
 
-                    safetyCard
                 }
                 .padding()
             }
             .background(Color(red: 0.04, green: 0.07, blue: 0.13))
             .navigationBarHidden(true)
+            .task {
+                await manager.refresh()
+            }
         }
     }
 
@@ -50,167 +114,174 @@ struct DashboardView: View {
         HStack {
             Image(systemName: "arrow.triangle.2.circlepath")
                 .font(.largeTitle)
-                .foregroundStyle(.cyan)
+                .foregroundColor(cyan)
 
             VStack(alignment: .leading) {
                 Text("ReFirm")
-                    .font(.title.bold())
-                Text("iOS Firmware Manager")
-                    .foregroundStyle(.secondary)
+                    .font(.largeTitle.bold())
+
+                Text("Firmware Research Engine")
+                    .foregroundColor(.gray)
             }
 
             Spacer()
 
-            Text("0.4")
-                .font(.caption.bold())
+            Text("0.5")
                 .padding(8)
-                .background(.blue.opacity(0.2))
+                .background(Color.blue.opacity(0.2))
                 .clipShape(Capsule())
         }
-        .padding(.vertical)
     }
 
     private var deviceCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("DEVICE PROFILE")
                 .font(.caption.bold())
-                .foregroundStyle(.cyan)
+                .foregroundColor(cyan)
 
             Text("iPhone 13")
-                .font(.largeTitle.bold())
+                .font(.title.bold())
 
-            Text("A15 Bionic · iPhone14,5")
-                .foregroundStyle(.secondary)
+            Text("Identifier: iPhone14,5")
+                .foregroundColor(.gray)
 
             Divider()
 
             HStack {
-                versionLabel("CURRENT", "16.1")
+                Text("Current firmware")
                 Spacer()
-                versionLabel("TARGET", target)
+                Text("iOS 16.1")
+                    .bold()
             }
-        }
-        .padding()
-        .background(.white.opacity(0.07))
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-    }
 
-    private func versionLabel(_ label: String, _ version: String) -> some View {
-        VStack(alignment: .leading) {
-            Text(label)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Text(version)
-                .font(.title.bold())
-        }
-    }
-
-    private var compatibilityCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("COMPATIBILITY")
-                .font(.headline)
-
-            statusRow("Dopamine", "Installed on current firmware")
-            statusRow("TrollStore", "Installed on current firmware")
-            statusRow("Sileo", "Installed on current firmware")
-        }
-        .padding()
-        .background(.white.opacity(0.07))
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-    }
-
-    private func statusRow(_ name: String, _ detail: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
             HStack {
-                Text(name).bold()
+                Text("Desired firmware")
                 Spacer()
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
+                Text("iOS 17.0")
+                    .bold()
             }
-            Text(detail)
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
+        .padding()
+        .background(Color.white.opacity(0.07))
+        .cornerRadius(18)
     }
 
-    private var firmwareCard: some View {
+    private var targetCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("FIRMWARE INVESTIGATION")
+            Text("iOS 17.0 AVAILABILITY")
                 .font(.headline)
 
-            Text("Target iOS version")
-
-            Picker("Target", selection: $target) {
-                ForEach(versions, id: \.self) { version in
-                    Text("iOS \(version)").tag(version)
+            if manager.loading {
+                ProgressView("Checking firmware...")
+                    .tint(cyan)
+            } else if let error = manager.error {
+                Label(error, systemImage: "exclamationmark.triangle")
+                    .foregroundColor(.orange)
+            } else if let firmware = manager.target17.first {
+                HStack {
+                    Text("Version 17.0")
+                    Spacer()
+                    Text(firmware.signed ? "SIGNED" : "UNSIGNED")
+                        .foregroundColor(
+                            firmware.signed ? .green : .red
+                        )
+                        .bold()
                 }
-            }
-            .pickerStyle(.menu)
 
-            Text("Saved SHSH blobs")
+                Text("Build: \(firmware.buildid)")
+                    .font(.caption)
+                    .foregroundColor(.gray)
 
-            Picker("Blobs", selection: $blobs) {
-                Text("Unknown").tag("Unknown")
-                Text("Yes").tag("Yes")
-                Text("No").tag("No")
+                Text(
+                    firmware.signed
+                    ? "Signing is reported as available. Restore compatibility must still be checked."
+                    : "This firmware is not currently reported as signed."
+                )
+                .font(.caption)
+                .foregroundColor(.secondary)
+
+            } else if !manager.loading {
+                Text("iOS 17.0 was not found in the returned firmware list.")
+                    .foregroundColor(.orange)
             }
-            .pickerStyle(.segmented)
 
             Button {
-                showAnalysis = true
+                Task {
+                    await manager.refresh()
+                }
             } label: {
-                Label("Analyse upgrade path", systemImage: "magnifyingglass")
+                Label("Refresh firmware status",
+                      systemImage: "arrow.clockwise")
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(.blue)
-                    .foregroundStyle(.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .background(Color.blue)
+                    .foregroundColor(.white)
+                    .cornerRadius(12)
             }
         }
         .padding()
-        .background(.white.opacity(0.07))
-        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .background(Color.white.opacity(0.07))
+        .cornerRadius(18)
     }
 
-    private var analysisCard: some View {
+    private var firmwareList: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("ANALYSIS")
+            Text("AVAILABLE FIRMWARE")
                 .font(.headline)
 
-            Text("Target: iOS \(target)")
-                .font(.title3.bold())
+            if manager.firmwares.isEmpty {
+                Text("No firmware information loaded.")
+                    .foregroundColor(.gray)
+            }
 
-            Label("Current jailbreak remains untouched",
-                  systemImage: "checkmark.shield.fill")
-                .foregroundStyle(.green)
+            ForEach(manager.firmwares.prefix(15)) { firmware in
+                HStack {
+                    VStack(alignment: .leading) {
+                        Text("iOS \(firmware.version)")
+                            .bold()
 
-            Text("SHSH blobs: \(blobs)")
+                        Text(firmware.buildid)
+                            .font(.caption)
+                            .foregroundColor(.gray)
+                    }
 
-            Text("Apple signing status: Not checked")
-            Text("Restore eligibility: Not established")
+                    Spacer()
 
-            Text("This application currently performs research only. It does not install firmware or bypass Apple's signing requirements.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                    Text(firmware.signed ? "Signed" : "Unsigned")
+                        .font(.caption.bold())
+                        .foregroundColor(
+                            firmware.signed ? .green : .red
+                        )
+                }
+
+                Divider()
+            }
         }
         .padding()
-        .background(.white.opacity(0.07))
-        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .background(Color.white.opacity(0.07))
+        .cornerRadius(18)
     }
 
-    private var safetyCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("Restore safety", systemImage: "exclamationmark.triangle")
-                .foregroundStyle(.orange)
+    private var warningCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Restore requirements",
+                  systemImage: "shield.lefthalf.filled")
+                .foregroundColor(.orange)
                 .bold()
 
-            Text("Do not erase, update or restore your iPhone until a supported restore path has been independently verified.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            Text("""
+            Firmware signing status alone does not establish restore eligibility.
+
+            Unsigned restores require valid device-specific signing tickets and compatible restore components.
+
+            ReFirm does not bypass Apple's signing system or flash firmware.
+            """)
+            .font(.caption)
+            .foregroundColor(.secondary)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(.orange.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 15))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.orange.opacity(0.08))
+        .cornerRadius(16)
     }
 }
