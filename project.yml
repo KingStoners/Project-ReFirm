@@ -3,7 +3,7 @@ name: ReFirm
 options:
   bundleIdPrefix: com.kingstoners
   deploymentTarget:
-    iOS: "15.0"
+    iOS: "16.0"
 
 targets:
   ReFirm:
@@ -19,3 +19,5 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: ReFirm
         TARGETED_DEVICE_FAMILY: "1,2"
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        CODE_SIGNING_ALLOWED: NO
