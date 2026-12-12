@@ -20,16 +20,18 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Build unsigned iOS app
-        run: |
-          xcodebuild \
-            -project ReFirm.xcodeproj \
-            -scheme ReFirm \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            build
+      - name: Build ReFirm for iOS 17
+  run: |
+    xcodebuild \
+      -project ReFirm.xcodeproj \
+      -scheme ReFirm \
+      -configuration Release \
+      -sdk iphoneos \
+      -destination 'generic/platform=iOS' \
+      -derivedDataPath build \
+      IPHONEOS_DEPLOYMENT_TARGET=17.0 \
+      CODE_SIGNING_ALLOWED=NO \
+      build
 
       - name: Package IPA
         run: |
